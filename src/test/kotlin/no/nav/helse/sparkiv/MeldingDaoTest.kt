@@ -3,6 +3,7 @@ package no.nav.helse.sparkiv
 import kotliquery.queryOf
 import kotliquery.sessionOf
 import no.nav.sykepenger.libs.postgres.TestDatabase
+import no.nav.sykepenger.libs.testing.testdata.lagIdentitetsnummer
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
@@ -15,7 +16,7 @@ import kotlin.test.assertEquals
 class MeldingDaoTest {
     @Test
     fun `lagre melding`() {
-        val fødselsnummer = "12345678910"
+        val fødselsnummer = lagIdentitetsnummer()
         val id = UUID.randomUUID()
         val tidsstempel = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val eventName = "subsumsjon"
@@ -36,7 +37,7 @@ class MeldingDaoTest {
 
     @Test
     fun `hent meldinger for vedtaksperiodeId`() {
-        val fødselsnummer = "12345678910"
+        val fødselsnummer = lagIdentitetsnummer()
         val vedtaksperiodeId = UUID.randomUUID()
         val behandlingId = UUID.randomUUID()
         val dao = MeldingDao(database.dataSource)
@@ -58,7 +59,7 @@ class MeldingDaoTest {
 
     @Test
     fun `hent meldinger for fødselsnummer`() {
-        val fødselsnummer = "23456789101"
+        val fødselsnummer = lagIdentitetsnummer()
         val dao = MeldingDao(database.dataSource)
 
         val meldinger =
@@ -70,7 +71,7 @@ class MeldingDaoTest {
             dao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
         }
         // en melding for et annet fødselsnummer skal ikke være med i resultatet
-        dao.lagreMelding(lagSubsumsjon("34567891012", """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
+        dao.lagreMelding(lagSubsumsjon(lagIdentitetsnummer(), """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
 
         val resultat = dao.hentMeldinger(fødselsnummer)
         assertEquals(meldinger.size, resultat.size)
