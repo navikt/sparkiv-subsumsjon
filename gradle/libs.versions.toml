@@ -1,5 +1,5 @@
 [versions]
-tbd-libs = "20261201.1510"
+tbd-libs = "20261202.0840"
 flyway = "13.13.0"
 postgres = "42.7.15"
 kotliquery = "1.9.1"
@@ -7,7 +7,7 @@ hikaricp = "7.1.0"
 testcontainers = "2.0.5"
 logback = "1.6.8"
 logstash = "9.0"
-sykepengerGradlePlugins = "20261129.0010"
+sykepengerGradlePlugins = "20261202.0800"
 
 [libraries]
 kafka = { module = "com.github.navikt.tbd-libs:kafka", version.ref = "tbd-libs" }
