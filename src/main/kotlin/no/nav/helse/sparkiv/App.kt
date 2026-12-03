@@ -4,13 +4,8 @@ import com.github.navikt.tbd_libs.kafka.AivenConfig
 import com.github.navikt.tbd_libs.kafka.Config
 import com.github.navikt.tbd_libs.kafka.ConsumerProducerFactory
 import com.github.navikt.tbd_libs.naisful.naisApp
-import io.ktor.http.ContentType
-import io.ktor.http.HttpStatusCode
 import io.ktor.server.application.ServerReady
 import io.ktor.server.http.content.staticResources
-import io.ktor.server.response.respond
-import io.ktor.server.response.respondText
-import io.ktor.server.routing.get
 import io.ktor.server.routing.routing
 import io.micrometer.prometheusmetrics.PrometheusConfig
 import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
@@ -19,6 +14,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import no.nav.helse.sparkiv.api.subsumsjonApi
+import no.nav.helse.sparkiv.db.DataSourceBuilder
+import no.nav.helse.sparkiv.db.PgMeldingDao
+import no.nav.helse.sparkiv.kafka.SubsumsjonHåndterer
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import org.slf4j.LoggerFactory
 import tools.jackson.module.kotlin.jacksonObjectMapper
@@ -64,38 +63,7 @@ fun app(
                     // Frontendens statiske filer (bygget med pnpm i frontend/, kopiert inn i static/ av
                     // build.gradle.kts sin processResources-task) serveres på samme origin som API-et.
                     staticResources("/", "static")
-                    if (kanSeSubsumsjoner) {
-                        get("/vedtaksperiode/{vedtaksperiodeId}") {
-                            val vedtaksperiodeId =
-                                try {
-                                    UUID.fromString(call.parameters["vedtaksperiodeId"])
-                                } catch (err: IllegalArgumentException) {
-                                    return@get call.respond(HttpStatusCode.BadRequest, "Ugyldig vedtaksperiodeId")
-                                }
-                            val meldinger = meldingDao.hentMeldinger(vedtaksperiodeId)
-                            if (meldinger.isEmpty()) return@get call.respond(HttpStatusCode.NotFound)
-                            call.respondText(
-                                meldinger.joinToString(prefix = "[", postfix = "]", separator = ","),
-                                ContentType.Application.Json,
-                            )
-                        }
-                    }
-                    if (kanSeSubsumsjoner) {
-                        get("/fodselsnummer/{fodselsnummer}") {
-                            val fødselsnummer =
-                                try {
-                                    Identitetsnummer.fraString(call.parameters["fodselsnummer"].orEmpty())
-                                } catch (_: IllegalArgumentException) {
-                                    return@get call.respond(HttpStatusCode.BadRequest, "Ugyldig fødselsnummer")
-                                }
-                            val meldinger = meldingDao.hentMeldinger(fødselsnummer)
-                            if (meldinger.isEmpty()) return@get call.respond(HttpStatusCode.NotFound)
-                            call.respondText(
-                                meldinger.joinToString(prefix = "[", postfix = "]", separator = ","),
-                                ContentType.Application.Json,
-                            )
-                        }
-                    }
+                    if (kanSeSubsumsjoner) subsumsjonApi(meldingDao)
                 }
             },
             gracefulShutdownDelay = 10.seconds,

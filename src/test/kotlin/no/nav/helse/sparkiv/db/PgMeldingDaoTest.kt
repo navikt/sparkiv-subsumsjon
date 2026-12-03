@@ -1,7 +1,9 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.db
 
 import kotliquery.queryOf
 import kotliquery.sessionOf
+import no.nav.helse.sparkiv.domain.Identitetsnummer
+import no.nav.helse.sparkiv.domain.Subsumsjon
 import no.nav.sykepenger.libs.postgres.TestDatabase
 import no.nav.sykepenger.libs.testing.testdata.lagIdentitetsnummer
 import org.intellij.lang.annotations.Language

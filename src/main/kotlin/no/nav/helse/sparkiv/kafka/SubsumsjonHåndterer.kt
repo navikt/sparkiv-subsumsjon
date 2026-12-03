@@ -1,5 +1,8 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.kafka
 
+import no.nav.helse.sparkiv.application.MeldingDao
+import no.nav.helse.sparkiv.domain.Identitetsnummer
+import no.nav.helse.sparkiv.domain.Subsumsjon
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import tools.jackson.databind.JsonNode
 import tools.jackson.module.kotlin.jacksonObjectMapper

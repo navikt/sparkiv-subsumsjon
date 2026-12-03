@@ -1,8 +1,11 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.db
 
 import kotliquery.Query
 import kotliquery.queryOf
 import kotliquery.sessionOf
+import no.nav.helse.sparkiv.application.MeldingDao
+import no.nav.helse.sparkiv.domain.Identitetsnummer
+import no.nav.helse.sparkiv.domain.Subsumsjon
 import org.intellij.lang.annotations.Language
 import java.util.*
 import javax.sql.DataSource

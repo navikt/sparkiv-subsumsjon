@@ -1,5 +1,8 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.kafka
 
+import no.nav.helse.sparkiv.application.MeldingDao
+import no.nav.helse.sparkiv.domain.Identitetsnummer
+import no.nav.helse.sparkiv.domain.Subsumsjon
 import no.nav.sykepenger.libs.testing.testdata.lagIdentitetsnummer
 import org.apache.kafka.clients.consumer.ConsumerRecord
 import org.intellij.lang.annotations.Language

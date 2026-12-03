@@ -1,4 +1,4 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.db
 
 import com.zaxxer.hikari.HikariConfig
 import com.zaxxer.hikari.HikariDataSource

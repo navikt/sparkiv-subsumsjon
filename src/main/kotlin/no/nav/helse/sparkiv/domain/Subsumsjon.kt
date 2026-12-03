@@ -1,4 +1,4 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.domain
 
 import java.time.Instant
 import java.util.*

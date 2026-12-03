@@ -1,4 +1,4 @@
-package no.nav.helse.sparkiv
+package no.nav.helse.sparkiv.domain
 
 @JvmInline
 value class Identitetsnummer private constructor(

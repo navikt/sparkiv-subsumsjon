@@ -1,6 +1,8 @@
 package no.nav.helse.sparkiv
 
 import com.github.navikt.tbd_libs.kafka.ConsumerProducerFactory
+import no.nav.helse.sparkiv.db.PgMeldingDao
+import no.nav.helse.sparkiv.domain.Identitetsnummer
 import no.nav.sykepenger.libs.kafka.test.TestKafka
 import no.nav.sykepenger.libs.postgres.TestDatabase
 import no.nav.sykepenger.libs.testing.testdata.lagIdentitetsnummer
