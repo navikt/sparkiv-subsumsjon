@@ -17,18 +17,13 @@ import io.micrometer.prometheusmetrics.PrometheusMeterRegistry
 import kotlinx.coroutines.CoroutineExceptionHandler
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import org.slf4j.LoggerFactory
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.*
 import kotlin.time.Duration.Companion.seconds
-
-private val defaultConsumerProperties =
-    Properties().apply {
-        this[ConsumerConfig.AUTO_OFFSET_RESET_CONFIG] = "earliest"
-        this[ConsumerConfig.ENABLE_AUTO_COMMIT_CONFIG] = "true"
-    }
 
 internal val logger = LoggerFactory.getLogger("no.nav.helse.sparkiv")
 
@@ -45,7 +40,14 @@ fun app(
     val meldingDao = MeldingDao(dataSourceBuilder.getDataSource())
     val kafkaTopic = env.getValue("KAFKA_TOPIC")
     val groupId = env.getValue("CONSUMER_GROUP_ID")
-    val consumer = KafkaConsumer(groupId, kafkaTopic, defaultConsumerProperties, factory)
+    val recordConsumer =
+        factory.createRecordConsumer(
+            groupId = groupId,
+            topics = listOf(kafkaTopic),
+            properties = Properties().apply { this[ConsumerConfig.AUTO_OFFSET_RESET_CONFIG] = "earliest" },
+            håndterer = SubsumsjonHåndterer(meldingDao)::håndter,
+        )
+    var consumerJob: Job? = null
 
     // Toggle for å skru av/på søk på fødselsnummer. Skal kun være "true" i dev inntil løsningen
     // er sikret med autentisering (se KAN_SE_SUBSUMSJONER i .nais/sparkiv-subsumsjon.*-gcp.yaml).
@@ -96,20 +98,24 @@ fun app(
             },
             gracefulShutdownDelay = 10.seconds,
             statusPagesConfig = {},
-            preStopHook = consumer::stop,
+            preStopHook = {
+                recordConsumer.stop()
+                consumerJob?.join()
+            },
         )
 
     app.monitor.subscribe(ServerReady) {
         val exceptionHandler =
             CoroutineExceptionHandler { _, throwable ->
-                logger.error("Exception caught", throwable)
+                logger.error("Konsumeringen av subsumsjoner feilet, stopper appen", throwable)
                 app.stop()
             }
         dataSourceBuilder.migrate()
-        val scope = CoroutineScope(Dispatchers.Default + exceptionHandler)
-        scope.launch {
-            consumer.consume(meldingDao)
-        }
+        val scope = CoroutineScope(Dispatchers.IO + exceptionHandler)
+        consumerJob =
+            scope.launch {
+                recordConsumer.run()
+            }
     }
 
     app.start(wait = true)

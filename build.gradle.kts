@@ -15,6 +15,7 @@ dependencies {
     implementation(libs.bundles.logging)
     testImplementation(libs.tc.kafka)
     testImplementation(libs.tc.pg)
+    testImplementation(libs.sykepengerLibs.testing)
 }
 
 tasks.processResources {
