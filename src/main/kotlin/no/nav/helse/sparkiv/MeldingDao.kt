@@ -3,18 +3,11 @@ package no.nav.helse.sparkiv
 import kotliquery.queryOf
 import kotliquery.sessionOf
 import org.intellij.lang.annotations.Language
-import java.time.ZonedDateTime
 import java.util.*
 import javax.sql.DataSource
 
 interface MeldingRepository {
-    fun lagreMelding(
-        fødselsnummer: String,
-        id: UUID,
-        tidsstempel: ZonedDateTime,
-        eventName: String,
-        json: String,
-    )
+    fun lagreMelding(subsumsjon: Subsumsjon)
 
     fun lagreMangelfullMelding(
         partisjon: Int,
@@ -26,13 +19,7 @@ interface MeldingRepository {
 class MeldingDao(
     private val dataSource: DataSource,
 ) : MeldingRepository {
-    override fun lagreMelding(
-        fødselsnummer: String,
-        id: UUID,
-        tidsstempel: ZonedDateTime,
-        eventName: String,
-        json: String,
-    ) {
+    override fun lagreMelding(subsumsjon: Subsumsjon) {
         @Language("PostgreSQL")
         val query = "INSERT INTO melding (id, fødselsnummer, tidsstempel, event_name, json) VALUES (:id, :fodselsnummer, :tidsstempel, :event_name, :json::jsonb) ON CONFLICT DO NOTHING"
         sessionOf(dataSource).use { session ->
@@ -40,11 +27,11 @@ class MeldingDao(
                 queryOf(
                     query,
                     mapOf(
-                        "id" to id,
-                        "fodselsnummer" to fødselsnummer,
-                        "tidsstempel" to tidsstempel,
-                        "event_name" to eventName,
-                        "json" to json,
+                        "id" to subsumsjon.id,
+                        "fodselsnummer" to subsumsjon.fødselsnummer,
+                        "tidsstempel" to subsumsjon.tidsstempel,
+                        "event_name" to subsumsjon.eventName,
+                        "json" to subsumsjon.json,
                     ),
                 ).asUpdate,
             )

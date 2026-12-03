@@ -26,7 +26,7 @@ class SubsumsjonHåndterer(
         if (subsumsjon == null) {
             return meldingRepository.lagreMangelfullMelding(record.partition(), record.offset(), record.value())
         }
-        meldingRepository.lagreMelding(subsumsjon.fødselsnummer, subsumsjon.id, subsumsjon.tidsstempel, subsumsjon.eventName, record.value())
+        meldingRepository.lagreMelding(subsumsjon)
     }
 
     private fun tolk(json: String): Subsumsjon? {
@@ -36,15 +36,9 @@ class SubsumsjonHåndterer(
             id = jsonNode["id"]?.asUuid() ?: return null,
             eventName = jsonNode["eventName"]?.asString() ?: return null,
             tidsstempel = jsonNode["tidsstempel"]?.asZonedDateTime() ?: return null,
+            json = json,
         )
     }
-
-    private class Subsumsjon(
-        val fødselsnummer: String,
-        val id: UUID,
-        val eventName: String,
-        val tidsstempel: ZonedDateTime,
-    )
 
     private fun JsonNode.asZonedDateTime() =
         try {

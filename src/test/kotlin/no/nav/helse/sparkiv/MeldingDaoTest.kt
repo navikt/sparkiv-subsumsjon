@@ -23,7 +23,7 @@ class MeldingDaoTest {
         val melding = """{"foo": "bar"}"""
 
         val dao = MeldingDao(database.dataSource)
-        dao.lagreMelding(fødselsnummer, id, tidsstempel, eventName, melding)
+        dao.lagreMelding(Subsumsjon(fødselsnummer, id, eventName, tidsstempel, melding))
         assertMeldingIDb(
             forventetId = id,
             forventetFødselsnummer = fødselsnummer,
@@ -38,7 +38,6 @@ class MeldingDaoTest {
         val fødselsnummer = "12345678910"
         val vedtaksperiodeId = UUID.randomUUID()
         val behandlingId = UUID.randomUUID()
-        val eventName = "subsumsjon"
         val dao = MeldingDao(database.dataSource)
 
         val meldinger =
@@ -47,10 +46,10 @@ class MeldingDaoTest {
                 """{"vedtaksperiodeId": "$vedtaksperiodeId", "behandlingId": "$behandlingId", "paragraf": "8-13"}""",
             )
         meldinger.forEach { melding ->
-            dao.lagreMelding(fødselsnummer, UUID.randomUUID(), ZonedDateTime.now(), eventName, melding)
+            dao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
         }
         // en melding for en annen vedtaksperiode skal ikke være med i resultatet
-        dao.lagreMelding(fødselsnummer, UUID.randomUUID(), ZonedDateTime.now(), eventName, """{"vedtaksperiodeId": "${UUID.randomUUID()}"}""")
+        dao.lagreMelding(lagSubsumsjon(fødselsnummer, """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
 
         val resultat = dao.hentMeldinger(vedtaksperiodeId)
         assertEquals(meldinger.size, resultat.size)
@@ -59,7 +58,6 @@ class MeldingDaoTest {
     @Test
     fun `hent meldinger for fødselsnummer`() {
         val fødselsnummer = "23456789101"
-        val eventName = "subsumsjon"
         val dao = MeldingDao(database.dataSource)
 
         val meldinger =
@@ -68,10 +66,10 @@ class MeldingDaoTest {
                 """{"vedtaksperiodeId": "${UUID.randomUUID()}", "paragraf": "8-13"}""",
             )
         meldinger.forEach { melding ->
-            dao.lagreMelding(fødselsnummer, UUID.randomUUID(), ZonedDateTime.now(), eventName, melding)
+            dao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
         }
         // en melding for et annet fødselsnummer skal ikke være med i resultatet
-        dao.lagreMelding("34567891012", UUID.randomUUID(), ZonedDateTime.now(), eventName, """{"vedtaksperiodeId": "${UUID.randomUUID()}"}""")
+        dao.lagreMelding(lagSubsumsjon("34567891012", """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
 
         val resultat = dao.hentMeldinger(fødselsnummer)
         assertEquals(meldinger.size, resultat.size)
@@ -92,6 +90,11 @@ class MeldingDaoTest {
             forventetJson = melding,
         )
     }
+
+    private fun lagSubsumsjon(
+        fødselsnummer: String,
+        json: String,
+    ) = Subsumsjon(fødselsnummer, UUID.randomUUID(), "subsumsjon", ZonedDateTime.now(), json)
 
     private fun assertMeldingIDb(
         forventetId: UUID,

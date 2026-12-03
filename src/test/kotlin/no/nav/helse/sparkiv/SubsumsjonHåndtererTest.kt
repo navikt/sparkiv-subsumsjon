@@ -118,13 +118,7 @@ class SubsumsjonHåndtererTest {
     private class FeilendeMeldingRepository(
         private val feil: RuntimeException,
     ) : MeldingRepository {
-        override fun lagreMelding(
-            fødselsnummer: String,
-            id: UUID,
-            tidsstempel: ZonedDateTime,
-            eventName: String,
-            json: String,
-        ) = throw feil
+        override fun lagreMelding(subsumsjon: Subsumsjon) = throw feil
 
         override fun lagreMangelfullMelding(
             partisjon: Int,
@@ -137,14 +131,8 @@ class SubsumsjonHåndtererTest {
         val meldinger = mutableListOf<LagretMelding>()
         val mangelfulleMeldinger = mutableListOf<MangelfullMelding>()
 
-        override fun lagreMelding(
-            fødselsnummer: String,
-            id: UUID,
-            tidsstempel: ZonedDateTime,
-            eventName: String,
-            json: String,
-        ) {
-            meldinger.add(LagretMelding(fødselsnummer, id, eventName, json))
+        override fun lagreMelding(subsumsjon: Subsumsjon) {
+            meldinger.add(LagretMelding(subsumsjon.fødselsnummer, subsumsjon.id, subsumsjon.eventName, subsumsjon.json))
         }
 
         override fun lagreMangelfullMelding(
