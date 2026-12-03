@@ -13,7 +13,9 @@ import java.util.*
 import kotlin.random.Random
 import kotlin.test.assertEquals
 
-class MeldingDaoTest {
+class PgMeldingDaoTest {
+    private val meldingDao = PgMeldingDao(database.dataSource)
+
     @Test
     fun `lagre melding`() {
         val fødselsnummer = Identitetsnummer.fraString(lagIdentitetsnummer())
@@ -24,8 +26,7 @@ class MeldingDaoTest {
         @Language("JSON")
         val melding = """{"foo": "bar"}"""
 
-        val dao = MeldingDao(database.dataSource)
-        dao.lagreMelding(Subsumsjon(fødselsnummer, id, eventName, tidsstempel, melding))
+        meldingDao.lagreMelding(Subsumsjon(fødselsnummer, id, eventName, tidsstempel, melding))
         assertMeldingIDb(
             forventetId = id.verdi,
             forventetFødselsnummer = fødselsnummer.verdi,
@@ -40,7 +41,6 @@ class MeldingDaoTest {
         val fødselsnummer = Identitetsnummer.fraString(lagIdentitetsnummer())
         val vedtaksperiodeId = UUID.randomUUID()
         val behandlingId = UUID.randomUUID()
-        val dao = MeldingDao(database.dataSource)
 
         val meldinger =
             listOf(
@@ -48,19 +48,18 @@ class MeldingDaoTest {
                 """{"vedtaksperiodeId": "$vedtaksperiodeId", "behandlingId": "$behandlingId", "paragraf": "8-13"}""",
             )
         meldinger.forEach { melding ->
-            dao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
+            meldingDao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
         }
         // en melding for en annen vedtaksperiode skal ikke være med i resultatet
-        dao.lagreMelding(lagSubsumsjon(fødselsnummer, """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
+        meldingDao.lagreMelding(lagSubsumsjon(fødselsnummer, """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
 
-        val resultat = dao.hentMeldinger(vedtaksperiodeId)
+        val resultat = meldingDao.hentMeldinger(vedtaksperiodeId)
         assertEquals(meldinger.size, resultat.size)
     }
 
     @Test
     fun `hent meldinger for fødselsnummer`() {
         val fødselsnummer = Identitetsnummer.fraString(lagIdentitetsnummer())
-        val dao = MeldingDao(database.dataSource)
 
         val meldinger =
             listOf(
@@ -68,12 +67,12 @@ class MeldingDaoTest {
                 """{"vedtaksperiodeId": "${UUID.randomUUID()}", "paragraf": "8-13"}""",
             )
         meldinger.forEach { melding ->
-            dao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
+            meldingDao.lagreMelding(lagSubsumsjon(fødselsnummer, melding))
         }
         // en melding for et annet fødselsnummer skal ikke være med i resultatet
-        dao.lagreMelding(lagSubsumsjon(Identitetsnummer.fraString(lagIdentitetsnummer()), """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
+        meldingDao.lagreMelding(lagSubsumsjon(Identitetsnummer.fraString(lagIdentitetsnummer()), """{"vedtaksperiodeId": "${UUID.randomUUID()}"}"""))
 
-        val resultat = dao.hentMeldinger(fødselsnummer)
+        val resultat = meldingDao.hentMeldinger(fødselsnummer)
         assertEquals(meldinger.size, resultat.size)
     }
 
@@ -84,8 +83,7 @@ class MeldingDaoTest {
         val partisjon = Random.nextInt()
         val offset = Random.nextLong()
 
-        val dao = MeldingDao(database.dataSource)
-        dao.lagreMangelfullMelding(partisjon, offset, melding)
+        meldingDao.lagreMangelfullMelding(partisjon, offset, melding)
         assertMangelfullMeldingIDb(
             forventetPartisjon = partisjon,
             forventetOffset = offset,

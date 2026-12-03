@@ -14,8 +14,8 @@ import kotlin.test.assertEquals
 import kotlin.test.assertSame
 
 class SubsumsjonHåndtererTest {
-    private val repository = FakeMeldingRepository()
-    private val håndterer = SubsumsjonHåndterer(repository)
+    private val meldingDao = InMemoryMeldingDao()
+    private val håndterer = SubsumsjonHåndterer(meldingDao)
 
     @Test
     fun `lagrer komplett melding`() {
@@ -25,22 +25,22 @@ class SubsumsjonHåndtererTest {
 
         håndterer.håndter(lagRecord(json))
 
-        assertEquals(listOf(Subsumsjon(Identitetsnummer.fraString(fødselsnummer), Subsumsjon.Id(id), "subsumsjon", Instant.parse("2026-06-01T12:00:00Z"), json)), repository.meldinger)
-        assertEquals(emptyList(), repository.mangelfulleMeldinger)
+        assertEquals(listOf(Subsumsjon(Identitetsnummer.fraString(fødselsnummer), Subsumsjon.Id(id), "subsumsjon", Instant.parse("2026-06-01T12:00:00Z"), json)), meldingDao.meldinger)
+        assertEquals(emptyList(), meldingDao.mangelfulleMeldinger)
     }
 
     @Test
     fun `tolker tidsstempel med tidssone`() {
         håndterer.håndter(lagRecord(lagJson(tidsstempel = "\"2026-06-01T12:00:00+02:00[Europe/Oslo]\"")))
 
-        assertEquals(Instant.parse("2026-06-01T10:00:00Z"), repository.meldinger.single().tidsstempel)
+        assertEquals(Instant.parse("2026-06-01T10:00:00Z"), meldingDao.meldinger.single().tidsstempel)
     }
 
     @Test
     fun `tolker tidsstempel uten tidssone som Oslo-tid`() {
         håndterer.håndter(lagRecord(lagJson(tidsstempel = "\"2026-01-01T12:00:00\"")))
 
-        assertEquals(Instant.parse("2026-01-01T11:00:00Z"), repository.meldinger.single().tidsstempel)
+        assertEquals(Instant.parse("2026-01-01T11:00:00Z"), meldingDao.meldinger.single().tidsstempel)
     }
 
     @ParameterizedTest
@@ -56,8 +56,8 @@ class SubsumsjonHåndtererTest {
 
         håndterer.håndter(lagRecord(json, partisjon = 2, offset = 42))
 
-        assertEquals(listOf(MangelfullMelding(2, 42, json)), repository.mangelfulleMeldinger)
-        assertEquals(emptyList(), repository.meldinger)
+        assertEquals(listOf(MangelfullMelding(2, 42, json)), meldingDao.mangelfulleMeldinger)
+        assertEquals(emptyList(), meldingDao.meldinger)
     }
 
     @Test
@@ -66,8 +66,8 @@ class SubsumsjonHåndtererTest {
 
         håndterer.håndter(lagRecord(json))
 
-        assertEquals(listOf(MangelfullMelding(0, 0, json)), repository.mangelfulleMeldinger)
-        assertEquals(emptyList(), repository.meldinger)
+        assertEquals(listOf(MangelfullMelding(0, 0, json)), meldingDao.mangelfulleMeldinger)
+        assertEquals(emptyList(), meldingDao.meldinger)
     }
 
     @Test
@@ -76,8 +76,8 @@ class SubsumsjonHåndtererTest {
 
         håndterer.håndter(lagRecord(json))
 
-        assertEquals(listOf(MangelfullMelding(0, 0, json)), repository.mangelfulleMeldinger)
-        assertEquals(emptyList(), repository.meldinger)
+        assertEquals(listOf(MangelfullMelding(0, 0, json)), meldingDao.mangelfulleMeldinger)
+        assertEquals(emptyList(), meldingDao.meldinger)
     }
 
     @Test
@@ -86,14 +86,14 @@ class SubsumsjonHåndtererTest {
 
         håndterer.håndter(lagRecord(json))
 
-        assertEquals(listOf(MangelfullMelding(0, 0, json)), repository.mangelfulleMeldinger)
-        assertEquals(emptyList(), repository.meldinger)
+        assertEquals(listOf(MangelfullMelding(0, 0, json)), meldingDao.mangelfulleMeldinger)
+        assertEquals(emptyList(), meldingDao.meldinger)
     }
 
     @Test
     fun `kaster feil fra lagringen videre`() {
         val feil = IllegalStateException("databasen er nede")
-        val håndterer = SubsumsjonHåndterer(FeilendeMeldingRepository(feil))
+        val håndterer = SubsumsjonHåndterer(FeilendeMeldingDao(feil))
 
         assertSame(feil, assertThrows<IllegalStateException> { håndterer.håndter(lagRecord(lagJson())) })
         assertSame(feil, assertThrows<IllegalStateException> { håndterer.håndter(lagRecord(lagJson(id = null))) })
@@ -124,9 +124,9 @@ class SubsumsjonHåndtererTest {
         val json: String,
     )
 
-    private class FeilendeMeldingRepository(
+    private class FeilendeMeldingDao(
         private val feil: RuntimeException,
-    ) : MeldingRepository {
+    ) : MeldingDao {
         override fun lagreMelding(subsumsjon: Subsumsjon) = throw feil
 
         override fun lagreMangelfullMelding(
@@ -134,9 +134,13 @@ class SubsumsjonHåndtererTest {
             offset: Long,
             json: String,
         ) = throw feil
+
+        override fun hentMeldinger(vedtaksperiodeId: UUID): List<String> = throw feil
+
+        override fun hentMeldinger(fødselsnummer: Identitetsnummer): List<String> = throw feil
     }
 
-    private class FakeMeldingRepository : MeldingRepository {
+    private class InMemoryMeldingDao : MeldingDao {
         val meldinger = mutableListOf<Subsumsjon>()
         val mangelfulleMeldinger = mutableListOf<MangelfullMelding>()
 
@@ -151,5 +155,9 @@ class SubsumsjonHåndtererTest {
         ) {
             mangelfulleMeldinger.add(MangelfullMelding(partisjon, offset, json))
         }
+
+        override fun hentMeldinger(vedtaksperiodeId: UUID): List<String> = error("Brukes ikke av håndtereren")
+
+        override fun hentMeldinger(fødselsnummer: Identitetsnummer): List<String> = error("Brukes ikke av håndtereren")
     }
 }

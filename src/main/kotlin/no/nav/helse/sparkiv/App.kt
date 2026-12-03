@@ -37,7 +37,7 @@ fun app(
 ) {
     val factory = ConsumerProducerFactory(kafkaConfig)
     val dataSourceBuilder = DataSourceBuilder(env)
-    val meldingDao = MeldingDao(dataSourceBuilder.getDataSource())
+    val meldingDao = PgMeldingDao(dataSourceBuilder.getDataSource())
     val kafkaTopic = env.getValue("KAFKA_TOPIC")
     val groupId = env.getValue("CONSUMER_GROUP_ID")
     val recordConsumer =

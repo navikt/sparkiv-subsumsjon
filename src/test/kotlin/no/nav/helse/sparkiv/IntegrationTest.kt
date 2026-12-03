@@ -51,7 +51,7 @@ class IntegrationTest {
     }
 
     private fun ventPåMeldinger(fødselsnummer: String): List<String> {
-        val meldingDao = MeldingDao(database.dataSource)
+        val meldingDao = PgMeldingDao(database.dataSource)
         val frist = System.currentTimeMillis() + 30_000
         while (System.currentTimeMillis() < frist) {
             val meldinger = runCatching { meldingDao.hentMeldinger(Identitetsnummer.fraString(fødselsnummer)) }.getOrDefault(emptyList())

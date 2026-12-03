@@ -10,14 +10,14 @@ import java.time.ZonedDateTime
 import java.time.format.DateTimeParseException
 
 class SubsumsjonHåndterer(
-    private val meldingRepository: MeldingRepository,
+    private val meldingDao: MeldingDao,
 ) {
     private val objectMapper = jacksonObjectMapper()
 
     fun håndter(record: ConsumerRecord<String, String>) {
         when (val tolkning = tolk(record.value())) {
-            is Tolkning.Komplett -> meldingRepository.lagreMelding(tolkning.subsumsjon)
-            Tolkning.Mangelfull -> meldingRepository.lagreMangelfullMelding(record.partition(), record.offset(), record.value())
+            is Tolkning.Komplett -> meldingDao.lagreMelding(tolkning.subsumsjon)
+            Tolkning.Mangelfull -> meldingDao.lagreMangelfullMelding(record.partition(), record.offset(), record.value())
         }
     }
 
