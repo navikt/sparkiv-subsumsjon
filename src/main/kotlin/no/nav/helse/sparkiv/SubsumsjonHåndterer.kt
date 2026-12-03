@@ -15,29 +15,37 @@ class SubsumsjonHåndterer(
     private val objectMapper = jacksonObjectMapper()
 
     fun håndter(record: ConsumerRecord<String, String>) {
-        val subsumsjon =
-            try {
-                tolk(record.value())
-            } catch (_: IllegalArgumentException) {
-                null
-            } catch (_: DateTimeParseException) {
-                null
-            }
-        if (subsumsjon == null) {
-            return meldingRepository.lagreMangelfullMelding(record.partition(), record.offset(), record.value())
+        when (val tolkning = tolk(record.value())) {
+            is Tolkning.Komplett -> meldingRepository.lagreMelding(tolkning.subsumsjon)
+            Tolkning.Mangelfull -> meldingRepository.lagreMangelfullMelding(record.partition(), record.offset(), record.value())
         }
-        meldingRepository.lagreMelding(subsumsjon)
     }
 
-    private fun tolk(json: String): Subsumsjon? {
+    private fun tolk(json: String): Tolkning {
         val jsonNode = objectMapper.readTree(json)
-        return Subsumsjon(
-            fødselsnummer = jsonNode["fodselsnummer"]?.asString()?.let(Identitetsnummer::fraString) ?: return null,
-            id = jsonNode["id"]?.asString()?.let(Subsumsjon.Id::fraString) ?: return null,
-            eventName = jsonNode["eventName"]?.asString() ?: return null,
-            tidsstempel = jsonNode["tidsstempel"]?.asInstant() ?: return null,
-            originalJson = json,
-        )
+        return try {
+            Tolkning.Komplett(
+                Subsumsjon(
+                    fødselsnummer = jsonNode["fodselsnummer"]?.asString()?.let(Identitetsnummer::fraString) ?: return Tolkning.Mangelfull,
+                    id = jsonNode["id"]?.asString()?.let(Subsumsjon.Id::fraString) ?: return Tolkning.Mangelfull,
+                    eventName = jsonNode["eventName"]?.asString() ?: return Tolkning.Mangelfull,
+                    tidsstempel = jsonNode["tidsstempel"]?.asInstant() ?: return Tolkning.Mangelfull,
+                    originalJson = json,
+                ),
+            )
+        } catch (_: IllegalArgumentException) {
+            Tolkning.Mangelfull
+        } catch (_: DateTimeParseException) {
+            Tolkning.Mangelfull
+        }
+    }
+
+    private sealed interface Tolkning {
+        data class Komplett(
+            val subsumsjon: Subsumsjon,
+        ) : Tolkning
+
+        data object Mangelfull : Tolkning
     }
 
     private fun JsonNode.asInstant(): Instant =
