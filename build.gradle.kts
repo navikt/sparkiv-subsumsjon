@@ -16,6 +16,8 @@ dependencies {
     testImplementation(libs.tc.kafka)
     testImplementation(libs.tc.pg)
     testImplementation(libs.sykepengerLibs.testing)
+    testImplementation(testFixtures(libs.sykepengerLibs.postgres))
+    testImplementation(libs.sykepengerLibs.kafka.test)
 }
 
 tasks.processResources {

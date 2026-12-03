@@ -9,6 +9,8 @@ logback = "1.6.8"
 logstash = "9.0"
 sykepengerGradlePlugins = "20261202.0800"
 sykepenger-libs-testing = "20261201.1521"
+sykepenger-libs-postgres = "20261201.1521"
+sykepenger-libs-kafka-test = "20261201.1521"
 
 [libraries]
 kafka = { module = "com.github.navikt.tbd-libs:kafka", version.ref = "tbd-libs" }
@@ -23,6 +25,8 @@ tc-kafka = { module = "org.testcontainers:testcontainers-kafka", version.ref = "
 logback = { module = "ch.qos.logback:logback-classic", version.ref = "logback" }
 logstash = { module = "net.logstash.logback:logstash-logback-encoder", version.ref = "logstash" }
 sykepengerLibs-testing = { module = "no.nav.sykepenger.libs:testing", version.ref = "sykepenger-libs-testing" }
+sykepengerLibs-postgres = { module = "no.nav.sykepenger.libs:postgres", version.ref = "sykepenger-libs-postgres" }
+sykepengerLibs-kafka-test = { module = "no.nav.sykepenger.libs:kafka-test", version.ref = "sykepenger-libs-kafka-test" }
 
 [bundles]
 db = [

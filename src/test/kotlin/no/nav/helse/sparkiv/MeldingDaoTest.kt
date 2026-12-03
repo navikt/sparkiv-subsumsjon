@@ -1,14 +1,11 @@
 package no.nav.helse.sparkiv
 
-import com.zaxxer.hikari.HikariConfig
-import com.zaxxer.hikari.HikariDataSource
 import kotliquery.queryOf
 import kotliquery.sessionOf
-import org.flywaydb.core.Flyway
+import no.nav.sykepenger.libs.postgres.TestDatabase
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
-import org.testcontainers.postgresql.PostgreSQLContainer
 import java.time.ZonedDateTime
 import java.util.*
 import kotlin.random.Random
@@ -168,33 +165,7 @@ class MeldingDaoTest {
         assertEquals(forventetJson, result.single().json)
     }
 
-    private val database =
-        object {
-            private val postgres =
-                PostgreSQLContainer("postgres:17").apply {
-                    withReuse(true)
-                    withLabel("app-navn", "sparkiv-subsumsjon")
-                    start()
-                }
-
-            val dataSource =
-                HikariDataSource(
-                    HikariConfig().apply {
-                        jdbcUrl = postgres.jdbcUrl
-                        username = postgres.username
-                        password = postgres.password
-                        maximumPoolSize = 5
-                        connectionTimeout = 500
-                        initializationFailTimeout = 5000
-                    },
-                )
-
-            init {
-                Flyway
-                    .configure()
-                    .dataSource(dataSource)
-                    .load()
-                    .migrate()
-            }
-        }
+    private companion object {
+        val database = TestDatabase.start().apply { migrer() }
+    }
 }
