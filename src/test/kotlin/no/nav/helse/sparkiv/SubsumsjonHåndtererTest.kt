@@ -25,7 +25,7 @@ class SubsumsjonHåndtererTest {
 
         håndterer.håndter(lagRecord(json))
 
-        assertEquals(listOf(Subsumsjon(fødselsnummer, id, "subsumsjon", Instant.parse("2026-06-01T12:00:00Z"), json)), repository.meldinger)
+        assertEquals(listOf(Subsumsjon(Identitetsnummer.fraString(fødselsnummer), Subsumsjon.Id(id), "subsumsjon", Instant.parse("2026-06-01T12:00:00Z"), json)), repository.meldinger)
         assertEquals(emptyList(), repository.mangelfulleMeldinger)
     }
 
@@ -63,6 +63,16 @@ class SubsumsjonHåndtererTest {
     @Test
     fun `lagrer melding med ugyldig id som mangelfull`() {
         val json = lagJson(id = "\"ikke-en-uuid\"")
+
+        håndterer.håndter(lagRecord(json))
+
+        assertEquals(listOf(MangelfullMelding(0, 0, json)), repository.mangelfulleMeldinger)
+        assertEquals(emptyList(), repository.meldinger)
+    }
+
+    @Test
+    fun `lagrer melding med ugyldig fødselsnummer som mangelfull`() {
+        val json = lagJson(fødselsnummer = "\"1234\"")
 
         håndterer.håndter(lagRecord(json))
 

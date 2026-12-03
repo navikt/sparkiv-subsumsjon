@@ -8,7 +8,6 @@ import java.time.LocalDateTime
 import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeParseException
-import java.util.*
 
 class SubsumsjonHåndterer(
     private val meldingRepository: MeldingRepository,
@@ -33,8 +32,8 @@ class SubsumsjonHåndterer(
     private fun tolk(json: String): Subsumsjon? {
         val jsonNode = objectMapper.readTree(json)
         return Subsumsjon(
-            fødselsnummer = jsonNode["fodselsnummer"]?.asString() ?: return null,
-            id = jsonNode["id"]?.asUuid() ?: return null,
+            fødselsnummer = jsonNode["fodselsnummer"]?.asString()?.let(Identitetsnummer::fraString) ?: return null,
+            id = jsonNode["id"]?.asString()?.let(Subsumsjon.Id::fraString) ?: return null,
             eventName = jsonNode["eventName"]?.asString() ?: return null,
             tidsstempel = jsonNode["tidsstempel"]?.asInstant() ?: return null,
             originalJson = json,
@@ -47,8 +46,6 @@ class SubsumsjonHåndterer(
         } catch (_: DateTimeParseException) {
             LocalDateTime.parse(asString()).atZone(OSLO).toInstant()
         }
-
-    private fun JsonNode.asUuid() = UUID.fromString(asString())
 
     private companion object {
         val OSLO: ZoneId = ZoneId.of("Europe/Oslo")

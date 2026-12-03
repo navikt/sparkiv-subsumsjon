@@ -27,8 +27,8 @@ class MeldingDao(
                 queryOf(
                     query,
                     mapOf(
-                        "id" to subsumsjon.id,
-                        "fodselsnummer" to subsumsjon.fødselsnummer,
+                        "id" to subsumsjon.id.verdi,
+                        "fodselsnummer" to subsumsjon.fødselsnummer.verdi,
                         "tidsstempel" to subsumsjon.tidsstempel,
                         "event_name" to subsumsjon.eventName,
                         "json" to subsumsjon.originalJson,
@@ -71,12 +71,12 @@ class MeldingDao(
         }
     }
 
-    fun hentMeldinger(fødselsnummer: String): List<String> {
+    fun hentMeldinger(fødselsnummer: Identitetsnummer): List<String> {
         @Language("PostgreSQL")
         val query = "SELECT json FROM melding WHERE fødselsnummer = :fodselsnummer ORDER BY tidsstempel"
         return sessionOf(dataSource).use { session ->
             session.run(
-                queryOf(query, mapOf("fodselsnummer" to fødselsnummer))
+                queryOf(query, mapOf("fodselsnummer" to fødselsnummer.verdi))
                     .map { row -> row.string("json") }
                     .asList,
             )

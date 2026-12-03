@@ -54,7 +54,7 @@ class IntegrationTest {
         val meldingDao = MeldingDao(database.dataSource)
         val frist = System.currentTimeMillis() + 30_000
         while (System.currentTimeMillis() < frist) {
-            val meldinger = runCatching { meldingDao.hentMeldinger(fødselsnummer) }.getOrDefault(emptyList())
+            val meldinger = runCatching { meldingDao.hentMeldinger(Identitetsnummer.fraString(fødselsnummer)) }.getOrDefault(emptyList())
             if (meldinger.isNotEmpty()) return meldinger
             Thread.sleep(200)
         }

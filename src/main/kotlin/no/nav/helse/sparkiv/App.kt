@@ -82,10 +82,12 @@ fun app(
                     }
                     if (kanSeSubsumsjoner) {
                         get("/fodselsnummer/{fodselsnummer}") {
-                            val fødselsnummer = call.parameters["fodselsnummer"]
-                            if (fødselsnummer == null || !fødselsnummer.matches(Regex("\\d{11}"))) {
-                                return@get call.respond(HttpStatusCode.BadRequest, "Ugyldig fødselsnummer")
-                            }
+                            val fødselsnummer =
+                                try {
+                                    Identitetsnummer.fraString(call.parameters["fodselsnummer"].orEmpty())
+                                } catch (_: IllegalArgumentException) {
+                                    return@get call.respond(HttpStatusCode.BadRequest, "Ugyldig fødselsnummer")
+                                }
                             val meldinger = meldingDao.hentMeldinger(fødselsnummer)
                             if (meldinger.isEmpty()) return@get call.respond(HttpStatusCode.NotFound)
                             call.respondText(
