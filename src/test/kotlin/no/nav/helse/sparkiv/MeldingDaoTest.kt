@@ -6,7 +6,8 @@ import no.nav.sykepenger.libs.postgres.TestDatabase
 import org.intellij.lang.annotations.Language
 import org.junit.jupiter.api.Assertions.assertNotNull
 import org.junit.jupiter.api.Test
-import java.time.ZonedDateTime
+import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.*
 import kotlin.random.Random
 import kotlin.test.assertEquals
@@ -16,7 +17,7 @@ class MeldingDaoTest {
     fun `lagre melding`() {
         val fødselsnummer = "12345678910"
         val id = UUID.randomUUID()
-        val tidsstempel = ZonedDateTime.now().withNano(0)
+        val tidsstempel = Instant.now().truncatedTo(ChronoUnit.SECONDS)
         val eventName = "subsumsjon"
 
         @Language("JSON")
@@ -94,19 +95,19 @@ class MeldingDaoTest {
     private fun lagSubsumsjon(
         fødselsnummer: String,
         json: String,
-    ) = Subsumsjon(fødselsnummer, UUID.randomUUID(), "subsumsjon", ZonedDateTime.now(), json)
+    ) = Subsumsjon(fødselsnummer, UUID.randomUUID(), "subsumsjon", Instant.now(), json)
 
     private fun assertMeldingIDb(
         forventetId: UUID,
         forventetFødselsnummer: String,
         forventetEventName: String,
-        forventetTidsstempel: ZonedDateTime,
+        forventetTidsstempel: Instant,
         forventetJson: String,
     ) {
         data class Result(
             val id: UUID,
             val fødselsnummer: String,
-            val tidsstempel: ZonedDateTime,
+            val tidsstempel: Instant,
             val eventName: String,
             val json: String,
         )
@@ -121,7 +122,7 @@ class MeldingDaoTest {
                             Result(
                                 id = UUID.fromString(row.string("id")),
                                 fødselsnummer = row.string("fødselsnummer"),
-                                tidsstempel = row.zonedDateTime("tidsstempel"),
+                                tidsstempel = row.instant("tidsstempel"),
                                 eventName = row.string("event_name"),
                                 json = row.string("json"),
                             )

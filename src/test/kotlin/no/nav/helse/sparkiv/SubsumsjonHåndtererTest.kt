@@ -7,8 +7,8 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.ValueSource
+import java.time.Instant
 import java.time.LocalDateTime
-import java.time.ZonedDateTime
 import java.util.*
 import kotlin.test.assertEquals
 import kotlin.test.assertSame
@@ -21,20 +21,26 @@ class SubsumsjonHåndtererTest {
     fun `lagrer komplett melding`() {
         val id = UUID.randomUUID()
         val fødselsnummer = lagIdentitetsnummer()
-        val json = lagJson(id = "\"$id\"", fødselsnummer = "\"$fødselsnummer\"")
+        val json = lagJson(id = "\"$id\"", fødselsnummer = "\"$fødselsnummer\"", tidsstempel = "\"2026-06-01T12:00:00Z\"")
 
         håndterer.håndter(lagRecord(json))
 
-        assertEquals(listOf(LagretMelding(fødselsnummer, id, "subsumsjon", json)), repository.meldinger)
+        assertEquals(listOf(Subsumsjon(fødselsnummer, id, "subsumsjon", Instant.parse("2026-06-01T12:00:00Z"), json)), repository.meldinger)
         assertEquals(emptyList(), repository.mangelfulleMeldinger)
     }
 
     @Test
-    fun `lagrer komplett melding med tidsstempel med tidssone`() {
-        håndterer.håndter(lagRecord(lagJson(tidsstempel = "\"${ZonedDateTime.now()}\"")))
+    fun `tolker tidsstempel med tidssone`() {
+        håndterer.håndter(lagRecord(lagJson(tidsstempel = "\"2026-06-01T12:00:00+02:00[Europe/Oslo]\"")))
 
-        assertEquals(1, repository.meldinger.size)
-        assertEquals(emptyList(), repository.mangelfulleMeldinger)
+        assertEquals(Instant.parse("2026-06-01T10:00:00Z"), repository.meldinger.single().tidsstempel)
+    }
+
+    @Test
+    fun `tolker tidsstempel uten tidssone som Oslo-tid`() {
+        håndterer.håndter(lagRecord(lagJson(tidsstempel = "\"2026-01-01T12:00:00\"")))
+
+        assertEquals(Instant.parse("2026-01-01T11:00:00Z"), repository.meldinger.single().tidsstempel)
     }
 
     @ParameterizedTest
@@ -102,13 +108,6 @@ class SubsumsjonHåndtererTest {
         eventName?.let { "\"eventName\": $it" },
     ).joinToString(prefix = "{", postfix = "}", separator = ",")
 
-    private data class LagretMelding(
-        val fødselsnummer: String,
-        val id: UUID,
-        val eventName: String,
-        val json: String,
-    )
-
     private data class MangelfullMelding(
         val partisjon: Int,
         val offset: Long,
@@ -128,11 +127,11 @@ class SubsumsjonHåndtererTest {
     }
 
     private class FakeMeldingRepository : MeldingRepository {
-        val meldinger = mutableListOf<LagretMelding>()
+        val meldinger = mutableListOf<Subsumsjon>()
         val mangelfulleMeldinger = mutableListOf<MangelfullMelding>()
 
         override fun lagreMelding(subsumsjon: Subsumsjon) {
-            meldinger.add(LagretMelding(subsumsjon.fødselsnummer, subsumsjon.id, subsumsjon.eventName, subsumsjon.json))
+            meldinger.add(subsumsjon)
         }
 
         override fun lagreMangelfullMelding(
