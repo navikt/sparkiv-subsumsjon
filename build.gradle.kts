@@ -12,7 +12,7 @@ dependencies {
     implementation(libs.kafka)
     implementation(libs.naisful.app)
     implementation(libs.bundles.db)
-    implementation(libs.bundles.logging)
+    implementation(libs.sykepengerLibs.logging)
     testImplementation(libs.tc.kafka)
     testImplementation(libs.tc.pg)
     testImplementation(libs.sykepengerLibs.testing)

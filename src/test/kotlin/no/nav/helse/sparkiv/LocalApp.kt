@@ -5,12 +5,15 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
+import no.nav.sykepenger.libs.logging.navngittLogger
 import org.apache.kafka.clients.CommonClientConfigs
 import org.apache.kafka.clients.producer.ProducerRecord
 import org.testcontainers.kafka.ConfluentKafkaContainer
 import org.testcontainers.postgresql.PostgreSQLContainer
 import org.testcontainers.utility.DockerImageName
 import tools.jackson.module.kotlin.jacksonObjectMapper
+
+private val logger = navngittLogger("no.nav.helse.sparkiv.LocalApp")
 
 private val kafka =
     ConfluentKafkaContainer(DockerImageName.parse("confluentinc/cp-kafka:7.7.1")).apply {
@@ -43,13 +46,17 @@ fun main() {
         val meldinger = dummyMeldinger()
         factory.createProducer().use { producer ->
             meldinger.forEach { melding ->
-                logger.info("Produserer dummy-melding for vedtaksperiodeId=${melding.vedtaksperiodeId} eventName=${melding.eventName}")
+                logger.info(
+                    "Produserer dummy-melding",
+                    "vedtaksperiodeId" to melding.vedtaksperiodeId,
+                    "eventName" to melding.eventName,
+                )
                 producer.send(ProducerRecord(topic, melding.json))
             }
         }
         logger.info("Ferdig med å produsere dummy-meldinger. Åpne http://localhost:8080 for å søke opp meldinger.")
-        logger.info("Eksempel-vedtaksperiodeId-er: ${meldinger.map { it.vedtaksperiodeId }.distinct().joinToString()}")
-        logger.info("Eksempel-fødselsnummer: ${meldinger.map { it.fødselsnummer }.distinct().joinToString()}")
+        logger.info("Eksempler på vedtaksperiodeId-er", "vedtaksperiodeId-er" to meldinger.map { it.vedtaksperiodeId }.distinct().joinToString())
+        logger.info("Eksempler på fødselsnumre", "fødselsnumre" to meldinger.map { it.fødselsnummer }.distinct().joinToString())
     }
 }
 

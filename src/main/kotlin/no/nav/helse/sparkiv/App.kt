@@ -18,13 +18,14 @@ import no.nav.helse.sparkiv.api.subsumsjonApi
 import no.nav.helse.sparkiv.db.DataSourceBuilder
 import no.nav.helse.sparkiv.db.PgMeldingDao
 import no.nav.helse.sparkiv.kafka.SubsumsjonHåndterer
+import no.nav.sykepenger.libs.logging.navngittLogger
 import org.apache.kafka.clients.consumer.ConsumerConfig
 import org.slf4j.LoggerFactory
 import tools.jackson.module.kotlin.jacksonObjectMapper
 import java.util.*
 import kotlin.time.Duration.Companion.seconds
 
-internal val logger = LoggerFactory.getLogger("no.nav.helse.sparkiv")
+private val logger = navngittLogger("no.nav.helse.sparkiv")
 
 fun main() {
     app(System.getenv(), AivenConfig.default)
@@ -56,7 +57,7 @@ fun app(
         naisApp(
             meterRegistry = PrometheusMeterRegistry(PrometheusConfig.DEFAULT),
             objectMapper = jacksonObjectMapper(),
-            applicationLogger = logger,
+            applicationLogger = LoggerFactory.getLogger("no.nav.helse.sparkiv"),
             callLogger = LoggerFactory.getLogger("no.nav.helse.sparkiv.calls"),
             applicationModule = {
                 routing {
