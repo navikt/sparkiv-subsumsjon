@@ -8,5 +8,5 @@ data class Subsumsjon(
     val id: UUID,
     val eventName: String,
     val tidsstempel: Instant,
-    val json: String,
+    val originalJson: String,
 )

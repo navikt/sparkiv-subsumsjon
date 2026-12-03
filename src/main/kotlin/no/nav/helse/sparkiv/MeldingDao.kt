@@ -31,7 +31,7 @@ class MeldingDao(
                         "fodselsnummer" to subsumsjon.fødselsnummer,
                         "tidsstempel" to subsumsjon.tidsstempel,
                         "event_name" to subsumsjon.eventName,
-                        "json" to subsumsjon.json,
+                        "json" to subsumsjon.originalJson,
                     ),
                 ).asUpdate,
             )

@@ -37,7 +37,7 @@ class SubsumsjonHåndterer(
             id = jsonNode["id"]?.asUuid() ?: return null,
             eventName = jsonNode["eventName"]?.asString() ?: return null,
             tidsstempel = jsonNode["tidsstempel"]?.asInstant() ?: return null,
-            json = json,
+            originalJson = json,
         )
     }
 
