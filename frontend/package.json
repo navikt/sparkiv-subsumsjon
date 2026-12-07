@@ -5,9 +5,9 @@
   "type": "module",
   "engines": {
     "node": "24",
-    "pnpm": ">=10"
+    "pnpm": ">=12"
   },
-  "packageManager": "pnpm@10.33.0",
+  "packageManager": "pnpm@12.21.0",
   "scripts": {
     "preinstall": "only-allow pnpm",
     "dev": "vite",
