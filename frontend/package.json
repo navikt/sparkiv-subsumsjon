@@ -9,7 +9,7 @@
   },
   "packageManager": "pnpm@12.21.0",
   "scripts": {
-    "preinstall": "only-allow pnpm",
+    "preinstall": "npx only-allow pnpm",
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "oxlint",
