@@ -1,5 +1,5 @@
 [versions]
-tbd-libs = "20261202.0840"
+tbd-libs = "20261210.0930"
 flyway = "13.13.0"
 postgres = "42.7.15"
 kotliquery = "1.9.1"
